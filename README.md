@@ -12,19 +12,17 @@ ___
 ___
 
 # Problem Statement: The Panchayat Tourism Impact Dashboard
-- Target Audience: Community / Regulators (specifically Village Panchayats)
-- Sustainability Pillar(s): Socio-Cultural, Environmental
-- The Real-World Problem: Village Panchayats are on the front lines of managing
-tourism's impact but lack the tools and data to do so effectively. They rely on
-anecdotal evidence to understand problems like illegal garbage dumping, noise
-pollution from late-night parties, or traffic congestion on village roads. This reactive
-approach means problems are often addressed only after they become severe.
-- The Proposed Solution (App/Website): A web-based dashboard that allows
-Panchayats to visualize and analyze tourism-related issues reported by citizens in
-real-time.
-- Impact: This empowers local governance with data-driven insights, enabling them to
-proactively manage tourism's negative impacts, allocate resources more effectively,
-and improve the quality of life for their residents.
+
+- **Target Audience:** Community / Regulators (specifically Village Panchayats)  
+- **Sustainability Pillar(s):** Socio-Cultural, Environmental  
+- **Real-World Problem:** Village Panchayats are on the front lines of managing tourism's impact but lack the tools and data to do so effectively. They rely on anecdotal evidence to understand problems like illegal garbage dumping, noise pollution from late-night parties, or traffic congestion on village roads. This reactive approach means problems are often addressed only after they become severe.  
+- **Proposed Solution (App/Website):** A web-based dashboard that allows Panchayats to visualize and analyze tourism-related issues reported by citizens in real time.  
+- **Impact:** This empowers local governance with data-driven insights, enabling them to proactively manage tourism's negative impacts, allocate resources more effectively, and improve the quality of life for their residents.
+
+### Key Features
+
+1. **Geotagged Citizen Reporting:** A mobile application where residents can quickly report issues (e.g., "Garbage Pile," "Noise Complaint," "Illegal Parking") by selecting a category. Each report is automatically geotagged for accuracy.
+2. **Issue Heatmap:** All incoming reports are displayed on a Panchayat area map with a heatmap visualization, helping decision-makers instantly identify issue hotspots.
 
 ___
 
@@ -128,6 +126,28 @@ If your repo is not linked to a remote, add it manually.
 
 ```bash
 git remote add origin <repo-url>
+```
+
+## Divergent Branches
+
+You can use one of the following strategies to fix Divergent Branches
+
+### Option 1: Pull changes without rebasing
+
+```bash
+git pull --no-rebase origin main
+````
+
+### Option 2: Rebase your local commits on top of the latest remote changes
+
+```bash
+git pull --rebase origin main
+```
+
+### Option 3: Force push your local branch (⚠️ use with caution)
+
+```bash
+git push origin main --force
 ```
 
 ___
