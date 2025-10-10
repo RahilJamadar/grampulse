@@ -1,0 +1,57 @@
+/* index.css or App.css */
+@import "leaflet/dist/leaflet.css";
+
+
+
+body {
+  background-color: #1f1f1f;
+  color: #f0f0f0;
+  font-family: 'Segoe UI', sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: #FFB955;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #f0f0f0;
+}
+
+input, textarea, select {
+  background-color: #2a2a2a;
+  color: #f0f0f0;
+  border: 1px solid #444;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #aaa;
+}
+
+.card {
+  background-color: #2a2a2a;
+  border: 1px solid #333;
+  color: #f0f0f0;
+}
+
+.btn {
+  border: none;
+}
+
+.btn-primary {
+  background-color: #5D743c;
+  color: #fff;
+}
+
+.btn-warning {
+  background-color: #FFB955;
+  color: #1f1f1f;
+}
+
+.bg-light {
+  background-color: #1f1f1f !important;
+}
+
