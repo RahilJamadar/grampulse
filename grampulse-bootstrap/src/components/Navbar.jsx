@@ -26,7 +26,7 @@ function Navbar() {
         to="/dashboard"
         className="navbar-brand fw-bold"
         style={{
-          color: "#5D743c",
+          color: "#FFB955",
           fontSize: "1.4rem",
           letterSpacing: "0.5px",
         }}

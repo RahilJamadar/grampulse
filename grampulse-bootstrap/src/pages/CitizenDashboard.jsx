@@ -99,7 +99,7 @@ function CitizenDashboard() {
 
 
         <div className="mb-4">
-          <h4 className="fw-bold mb-3" style={{ color: "#5D743c" }}>🗺️ Your Report Map</h4>
+          <h4 className="fw-bold mb-3" style={{ color: "#FFB955" }}>🗺️ Your Report Map</h4>
           {loading ? (
             <p className="text-white">Loading map...</p>
           ) : reports.length === 0 ? (
