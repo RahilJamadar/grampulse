@@ -45,64 +45,80 @@ function Signup() {
   };
 
   return (
-    <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
-      <div className="card shadow p-4" style={{ maxWidth: "400px", width: "100%" }}>
-        <h3 className="text-center mb-3" style={{ color: "#5D743c" }}>GramPuls</h3>
-        <p className="text-center text-muted mb-4">Create your account</p>
+    <div
+      className="d-flex justify-content-center align-items-center vh-100"
+      style={{ backgroundColor: "#1f1f1f", color: "#f0f0f0" }}
+    >
+      <div
+        className="card p-4 shadow"
+        style={{ backgroundColor: "#2a2a2a", maxWidth: "400px", width: "100%" }}
+      >
+        <h3 className="text-center mb-3" style={{ color: "#5D743C" }}>
+          GramPuls
+        </h3>
+        <p className="text-center text-white mb-4" style={{ color: "#8fa88a" }}>
+          Create your account
+        </p>
 
         <form onSubmit={handleSignup}>
-          <div className="form-floating mb-3">
+          <div className="mb-3">
+            <label htmlFor="signupName" className="form-label" style={{ color: "#a3b78c" }}>
+              Full Name
+            </label>
             <input
               type="text"
-              className="form-control"
+              className="form-control bg-dark text-light border-secondary"
               id="signupName"
               placeholder="Full Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
             />
-            <label htmlFor="signupName">Full Name</label>
           </div>
 
-          <div className="form-floating mb-3">
+          <div className="mb-3">
+            <label htmlFor="signupEmail" className="form-label" style={{ color: "#a3b78c" }}>
+              Email
+            </label>
             <input
               type="email"
-              className="form-control"
+              className="form-control bg-dark text-light border-secondary"
               id="signupEmail"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-            <label htmlFor="signupEmail">Email</label>
           </div>
 
-          <div className="form-floating mb-3">
+          <div className="mb-3">
+            <label htmlFor="signupPassword" className="form-label" style={{ color: "#a3b78c" }}>
+              Password
+            </label>
             <input
               type="password"
-              className="form-control"
+              className="form-control bg-dark text-light border-secondary"
               id="signupPassword"
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            <label htmlFor="signupPassword">Password</label>
           </div>
 
           <button
             type="submit"
-            className="btn w-100"
-            style={{ backgroundColor: "#FFB955", color: "#1f4e4b" }}
+            className="btn"
+            style={{ backgroundColor: "#5D743C", color: "#f0f0f0" }}
             disabled={loading}
           >
             {loading ? "Signing up..." : "Create Account"}
           </button>
         </form>
 
-        <p className="mt-3 text-center text-muted">
+        <p className="mt-3 text-center" style={{ color: "#8fa88a" }}>
           Already have an account?{" "}
-          <Link to="/login" className="fw-bold" style={{ color: "#FFB955" }}>
+          <Link to="/login" className="fw-bold" style={{ color: "#5D743C" }}>
             Log in here
           </Link>
         </p>

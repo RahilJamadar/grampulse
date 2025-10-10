@@ -27,42 +27,55 @@ function Login() {
   };
 
   return (
-    <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
-      <div className="card shadow p-4" style={{ maxWidth: "400px", width: "100%" }}>
-        <h3 className="text-center mb-3" style={{ color: "#5D743c" }}>GramPuls</h3>
-        <p className="text-center text-muted mb-4">Login to your account</p>
+    <div
+      className="d-flex justify-content-center align-items-center vh-100"
+      style={{ backgroundColor: "#1f1f1f", color: "#f0f0f0" }}
+    >
+      <div
+        className="card p-4 shadow"
+        style={{ backgroundColor: "#2a2a2a", maxWidth: "400px", width: "100%" }}
+      >
+        <h3 className="text-center mb-3" style={{ color: "#FFB955" }}>
+          GramPuls
+        </h3>
+        <p className="text-center text-white mb-4" style={{ color: "#bbb" }}>
+          Login to your account
+        </p>
 
         <form onSubmit={handleLogin}>
-          <div className="form-floating mb-3">
+          <div className="mb-3">
+            <label htmlFor="loginEmail" className="form-label" style={{ color: "#ccc" }}>
+              Email
+            </label>
             <input
               type="email"
-              className="form-control"
+              className="form-control bg-dark text-light border-secondary"
               id="loginEmail"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-            <label htmlFor="loginEmail">Email</label>
           </div>
 
-          <div className="form-floating mb-3">
+          <div className="mb-3">
+            <label htmlFor="loginPassword" className="form-label" style={{ color: "#ccc" }}>
+              Password
+            </label>
             <input
               type="password"
-              className="form-control"
+              className="form-control bg-dark text-light border-secondary"
               id="loginPassword"
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            <label htmlFor="loginPassword">Password</label>
           </div>
 
           <button
             type="submit"
-            className="btn w-100"
-            style={{ backgroundColor: "#5D743c", color: "#fff" }}
+            className="btn btn-warning w-100"
             disabled={loading}
           >
             {loading ? "Logging in..." : "Login"}
@@ -70,12 +83,16 @@ function Login() {
         </form>
 
         <div className="mt-3 text-center">
-          <Link to="/forgot-password" className="text-decoration-none" style={{ color: "#1f4e4b" }}>
+          <Link
+            to="/forgot-password"
+            className="text-decoration-none"
+            style={{ color: "#FFB955" }}
+          >
             Forgot password?
           </Link>
         </div>
 
-        <p className="mt-3 text-center text-muted">
+        <p className="mt-3 text-center" style={{ color: "#bbb" }}>
           Don’t have an account?{" "}
           <Link to="/signup" className="fw-bold" style={{ color: "#FFB955" }}>
             Sign up here
