@@ -98,9 +98,7 @@ function AdminOfficers() {
 
   const isAssignedToCurrentOfficer = (r) => {
     if (!r.assignedTo || !selectedOfficer) return false;
-
     const assignedId = typeof r.assignedTo === "string" ? r.assignedTo : r.assignedTo?._id;
-
     return assignedId && selectedOfficer._id && assignedId.toString() === selectedOfficer._id.toString();
   };
 
@@ -145,109 +143,82 @@ function AdminOfficers() {
   };
 
   return (
-    <div
-      className=""
-      style={{ backgroundColor: "#1f1f1f", color: "#f0f0f0", minHeight: "100vh" }}
-    >
+    <div style={{ backgroundColor: "#1f1f1f", color: "#f0f0f0", minHeight: "100vh" }}>
       <AdminNavbar />
-      <div className="flex-grow-1 p-4">
+      <div className="container-fluid p-3">
         <h2 className="mb-4 fw-bold" style={{ color: "#FFB955" }}>
           👮 Officer Management
         </h2>
 
         <form onSubmit={handleSubmit} className="mb-4 row g-3">
-          <div className="col-md-3">
-            <label className="form-label text-light">Name</label>
-            <input
-              className="form-control bg-dark text-light"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              required
-            />
-          </div>
-          <div className="col-md-3">
-            <label className="form-label text-light">Email</label>
-            <input
-              type="email"
-              className="form-control bg-dark text-light"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              required
-            />
-          </div>
-          <div className="col-md-2">
-            <label className="form-label text-light">Phone</label>
-            <input
-              className="form-control bg-dark text-light"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              required
-            />
-          </div>
-          <div className="col-md-2">
-            <label className="form-label text-light">Role</label>
-            <input
-              className="form-control bg-dark text-light"
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}
-              required
-            />
-          </div>
-          <div className="col-md-2 d-flex align-items-end">
+          {["name", "email", "phone", "role"].map((field, idx) => (
+            <div key={field} className="col-12 col-sm-6 col-md-3">
+              <label className="form-label text-light text-capitalize">{field}</label>
+              <input
+                className="form-control bg-dark text-light"
+                value={form[field]}
+                onChange={(e) => setForm({ ...form, [field]: e.target.value })}
+                required
+              />
+            </div>
+          ))}
+          <div className="col-12 col-md-3 d-flex align-items-end">
             <button type="submit" className="btn btn-warning w-100">
               {editingId ? "Update" : "Create"}
             </button>
           </div>
         </form>
 
-        <table className="table table-dark table-bordered">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Role</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {officers.map((o) => (
-              <tr key={o._id}>
-                <td>{o.name}</td>
-                <td>{o.email}</td>
-                <td>{o.phone}</td>
-                <td>{o.role}</td>
-                <td>
-                  <button
-                    className="btn btn-sm btn-outline-light me-2"
-                    onClick={() => handleEdit(o)}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    className="btn btn-sm btn-outline-danger me-2"
-                    onClick={() => handleDelete(o._id)}
-                  >
-                    Delete
-                  </button>
-                  <button
-                    className="btn btn-sm btn-outline-warning"
-                    onClick={() => openAssignModal(o)}
-                  >
-                    Assign Report
-                  </button>
-                </td>
+        <div className="table-responsive" style={{ overflowX: "auto" }}>
+          <table className="table table-dark table-bordered" style={{ minWidth: "700px", whiteSpace: "nowrap" }}>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {officers.map((o) => (
+                <tr key={o._id}>
+                  <td>{o.name}</td>
+                  <td>{o.email}</td>
+                  <td>{o.phone}</td>
+                  <td>{o.role}</td>
+                  <td>
+                    <button
+                      className="btn btn-sm btn-outline-light me-2"
+                      onClick={() => handleEdit(o)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="btn btn-sm btn-outline-danger me-2"
+                      onClick={() => handleDelete(o._id)}
+                    >
+                      Delete
+                    </button>
+                    <button
+                      className="btn btn-sm btn-outline-warning"
+                      onClick={() => openAssignModal(o)}
+                    >
+                      Assign Report
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {/* Modal */}
         {showAssignModal && (
-          <div className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-75 d-flex justify-content-center align-items-center">
+          <div className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-75 d-flex justify-content-center align-items-center px-2">
             <div
-              className="bg-black p-4 rounded position-relative"
-              style={{ width: "500px", maxHeight: "80vh", overflowY: "auto" }}
+              className="bg-black p-4 rounded position-relative w-100"
+              style={{ maxWidth: "500px", maxHeight: "90vh", overflowY: "auto" }}
             >
               <button
                 className="btn-close position-absolute top-0 end-0 m-3"
@@ -256,17 +227,12 @@ function AdminOfficers() {
                 style={{ filter: "invert(1)" }}
               ></button>
 
-              <h5 className="text-warning mb-3">
-                Manage Reports for {selectedOfficer?.name}
-              </h5>
+              <h5 className="text-warning mb-3">Manage Reports for {selectedOfficer?.name}</h5>
 
-              {/* Assigned Reports */}
               <h6 className="text-light">Assigned Reports</h6>
               <ul className="list-group mb-3">
                 {allReports.filter(isAssignedToCurrentOfficer).length === 0 ? (
-                  <li className="list-group-item bg-dark text-white">
-                    No reports assigned
-                  </li>
+                  <li className="list-group-item bg-dark text-white">No reports assigned</li>
                 ) : (
                   allReports
                     .filter(isAssignedToCurrentOfficer)
@@ -275,7 +241,9 @@ function AdminOfficers() {
                         key={r._id}
                         className="list-group-item bg-dark text-light d-flex justify-content-between align-items-center"
                       >
-                        <span>{r.title || "Untitled Report"}</span>
+                        <span className="text-break" style={{ maxWidth: "70%" }}>
+                          {r.title || "Untitled Report"}
+                        </span>
                         <button
                           className="btn btn-sm btn-outline-danger"
                           onClick={async () => {
@@ -302,7 +270,6 @@ function AdminOfficers() {
                 )}
               </ul>
 
-              {/* Unassigned Reports */}
               <h6 className="text-light">Unassigned Reports</h6>
               {allReports.filter((r) => !r.assignedTo).length === 0 ? (
                 <p className="text-light">No unassigned reports available.</p>
@@ -315,7 +282,9 @@ function AdminOfficers() {
                         key={r._id}
                         className="list-group-item bg-dark text-light d-flex justify-content-between align-items-center"
                       >
-                        <span>{r.title || "Untitled Report"}</span>
+                        <span className="text-break" style={{ maxWidth: "70%" }}>
+                          {r.title || "Untitled Report"}
+                        </span>
                         <input
                           type="checkbox"
                           checked={selectedReportIds.includes(r._id)}
@@ -358,3 +327,4 @@ function AdminOfficers() {
 }
 
 export default AdminOfficers;
+
