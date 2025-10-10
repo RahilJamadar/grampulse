@@ -24,38 +24,50 @@ function ForgotPassword() {
   };
 
   return (
-    <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
-      <div className="card shadow p-4" style={{ maxWidth: "400px", width: "100%" }}>
-        <h3 className="text-center mb-3" style={{ color: "#5D743c" }}>GramPuls</h3>
-        <p className="text-center text-muted mb-4">Reset your password</p>
+    <div
+      className="d-flex justify-content-center align-items-center vh-100"
+      style={{ backgroundColor: "#1f1f1f", color: "#f0f0f0" }}
+    >
+      <div
+        className="card shadow p-4"
+        style={{ maxWidth: "400px", width: "100%", backgroundColor: "#2a2a2a" }}
+      >
+        <h3 className="text-center mb-3" style={{ color: "#5D743C" }}>
+          GramPuls
+        </h3>
+        <p className="text-center mb-4" style={{ color: "#8fa88a" }}>
+          Reset your password
+        </p>
 
         <form onSubmit={handleReset}>
-          <div className="form-floating mb-3">
+          <div className="mb-3">
+            <label htmlFor="resetEmail" className="form-label" style={{ color: "#a3b78c" }}>
+              Email
+            </label>
             <input
               type="email"
-              className="form-control"
+              className="form-control bg-dark text-light border-secondary"
               id="resetEmail"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-            <label htmlFor="resetEmail">Email</label>
           </div>
 
           <button
             type="submit"
-            className="btn w-100"
-            style={{ backgroundColor: "#5D743c", color: "#fff" }}
+            className="btn"
+            style={{ backgroundColor: "#5D743C", color: "#f0f0f0" }}
             disabled={loading}
           >
             {loading ? "Sending..." : "Send Reset Link"}
           </button>
         </form>
 
-        <p className="mt-3 text-center text-muted">
+        <p className="mt-3 text-center" style={{ color: "#8fa88a" }}>
           Back to{" "}
-          <Link to="/" className="fw-bold" style={{ color: "#FFB955" }}>
+          <Link to="/login" className="fw-bold" style={{ color: "#5D743C" }}>
             Login
           </Link>
         </p>
