@@ -1,0 +1,10 @@
+panchayat code = p1
+email = rahiljamadar175@gmail.com
+pass = Rahil@111
+
+
+
+
+citizen
+email : touseanywhere10@gmail.com
+pass : Rahil@111

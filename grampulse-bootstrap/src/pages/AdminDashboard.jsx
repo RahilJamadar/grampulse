@@ -3,22 +3,17 @@ import { auth } from "../services/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { toast } from "react-toastify";
 import AdminNavbar from "./AdminNavbar";
-import "../App.css";
-
-import "react-datepicker/dist/react-datepicker.css";
-
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Tooltip,
-  useMap,
-} from "react-leaflet";
-import "leaflet/dist/leaflet.css";
+import { MapContainer, TileLayer, Marker, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet.heat";
 import DatePicker from "react-datepicker";
+import { motion } from "framer-motion";
+import { FiFileText, FiCheckCircle, FiClock, FiFilter, FiMap, FiCalendar } from "react-icons/fi";
+
+// CSS Imports
+import "leaflet/dist/leaflet.css";
 import "react-datepicker/dist/react-datepicker.css";
+import "../App.css";
 
 function AdminDashboard() {
   const [reports, setReports] = useState([]);
@@ -29,6 +24,7 @@ function AdminDashboard() {
   const [endDate, setEndDate] = useState(null);
 
   const panchayatCode = localStorage.getItem("panchayatCode");
+  
   const getBackendURL = () => {
     const host = window.location.hostname;
     return `http://${host}:5000`;
@@ -43,9 +39,7 @@ function AdminDashboard() {
 
       const fetchReports = async () => {
         try {
-          const res = await fetch(
-            `${getBackendURL()}/api/reports?panchayatCode=${panchayatCode}`
-          );
+          const res = await fetch(`${getBackendURL()}/api/reports?panchayatCode=${panchayatCode}`);
           const data = await res.json();
           setReports(data);
         } catch (err) {
@@ -55,23 +49,31 @@ function AdminDashboard() {
           setLoading(false);
         }
       };
-
       fetchReports();
     });
-
     return () => unsubscribe();
   }, [panchayatCode]);
+
+  // Heatmap Logic
+  function HeatmapLayer({ points }) {
+    const map = useMap();
+    useEffect(() => {
+      if (!points.length) return;
+      const heatLayer = L.heatLayer(points, {
+        radius: 35, blur: 15, maxZoom: 17,
+        gradient: { 0.4: "#60a5fa", 0.6: "#fbbf24", 1.0: "#ef4444" },
+      }).addTo(map);
+      return () => { map.removeLayer(heatLayer); };
+    }, [points, map]);
+    return null;
+  }
 
   const resolved = reports.filter((r) => r.status === "Resolved").length;
   const pending = reports.filter((r) => r.status !== "Resolved").length;
 
   const filteredReports = reports.filter((r) => {
-    const matchStatus =
-      statusFilter === "All" || r.status === statusFilter;
-
-    const matchCategory =
-      categoryFilter === "All" || r.category === categoryFilter;
-
+    const matchStatus = statusFilter === "All" || r.status === statusFilter;
+    const matchCategory = categoryFilter === "All" || r.category === categoryFilter;
     const matchDate = (() => {
       if (!startDate && !endDate) return true;
       const created = new Date(r.createdAt);
@@ -79,238 +81,136 @@ function AdminDashboard() {
       if (endDate && created > endDate) return false;
       return true;
     })();
-
     return matchStatus && matchCategory && matchDate;
   });
 
-  function HeatmapLayer({ points }) {
-    const map = useMap();
-
-    useEffect(() => {
-      if (!points.length) return;
-
-      const heatLayer = L.heatLayer(points, {
-        radius: 40,
-        blur: 25,
-        maxZoom: 17,
-        gradient: {
-          0.2: "#ffcccc",
-          0.4: "#ff6666",
-          0.6: "#ff3333",
-          0.8: "#cc0000",
-          1.0: "#990000",
-        },
-      }).addTo(map);
-
-      return () => {
-        map.removeLayer(heatLayer);
-      };
-    }, [points, map]);
-
-    return null;
-  }
-
-  function MarkerLayer({ reports }) {
-    return (
-      <>
-        {reports
-          .filter((r) => r.location?.lat && r.location?.lng)
-          .map((r, i) => (
-            <Marker
-              key={i}
-              position={[r.location.lat, r.location.lng]}
-              icon={L.icon({
-                iconUrl:
-                  "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-                iconSize: [25, 41],
-                iconAnchor: [12, 41],
-                popupAnchor: [1, -34],
-                shadowUrl:
-                  "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-              })}
-            >
-              <Tooltip
-                direction="top"
-                offset={[0, -20]}
-                opacity={0.95}
-                permanent={false}
-                className="custom-tooltip"
-              >
-                <div
-                  style={{
-                    fontSize: "0.85rem",
-                    color: "#fff",
-                    backgroundColor: "#333",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
-                  }}
-                >
-                  <strong>{r.title}</strong>
-                  <br />
-                  <span style={{ fontSize: "0.75rem", color: "#ccc" }}>
-                    {r.status}
-                  </span>
-                </div>
-              </Tooltip>
-            </Marker>
-          ))}
-      </>
-    );
-  }
-
-  const uniqueCategories = [
-    "All",
-    ...new Set(reports.map((r) => r.category).filter(Boolean)),
-  ];
+  const uniqueCategories = ["All", ...new Set(reports.map((r) => r.category).filter(Boolean))];
 
   return (
-    <div
-      className=""
-      style={{
-        backgroundColor: "#1f1f1f",
-        color: "#f0f0f0",
-        minHeight: "100vh",
-      }}
-    >
+    <div className="min-vh-100 d-flex flex-column" style={{ backgroundColor: "#0F1113", color: "#E2E8F0", fontFamily: "'Inter', sans-serif" }}>
       <AdminNavbar />
-      <div className="flex-grow-1 p-4">
-        <h2 className="mb-4 fw-bold" style={{ color: "#FFB955" }}>
-          🏛️ Panchayat Dashboard
-        </h2>
 
-        <p className="mb-4" style={{ color: "#ccc" }}>
-          Welcome, Admin of <strong>{panchayatCode}</strong>. Monitor civic
-          reports, assign officers, and track impact.
-        </p>
+      <main className="flex-grow-1 p-4 container-fluid px-lg-5">
+        {/* Header Section */}
+        <header className="mb-5 d-md-flex justify-content-between align-items-end">
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <h1 className="display-6 fw-bold text-white mb-2">Panchayat Analytics</h1>
+            <p className="text-secondary mb-0">
+              <span className="text-warning fw-semibold">Admin Terminal</span> • Monitoring jurisdiction: <span className="badge bg-dark border border-secondary">{panchayatCode}</span>
+            </p>
+          </motion.div>
+          <div className="mt-3 mt-md-0">
+            <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">
+              <span className="pulse-dot me-2"></span> System Live
+            </span>
+          </div>
+        </header>
 
         {loading ? (
-          <p className="text-white">Loading reports...</p>
+          <div className="d-flex justify-content-center py-5">
+            <div className="spinner-border text-warning" role="status"></div>
+          </div>
         ) : (
           <>
-            <div className="row g-4 mb-4">
-              <div className="col-md-4">
-                <div
-                  className="p-3 rounded shadow"
-                  style={{ backgroundColor: "#2a2a2a" }}
-                >
-                  <h5 style={{ color: "#5D743c" }}>📮 Total Reports</h5>
-                  <h3>{reports.length}</h3>
+            {/* Quick Stats Grid */}
+            <div className="row g-4 mb-5">
+              {[
+                { label: "Total Reports", val: reports.length, icon: <FiFileText />, color: "#6366F1" },
+                { label: "Resolved", val: resolved, icon: <FiCheckCircle />, color: "#10B981" },
+                { label: "Active Pending", val: pending, icon: <FiClock />, color: "#F59E0B" }
+              ].map((stat, i) => (
+                <div className="col-md-4" key={i}>
+                  <motion.div 
+                    whileHover={{ y: -5 }}
+                    className="p-4 rounded-4 border border-secondary border-opacity-25 shadow-sm h-100"
+                    style={{ backgroundColor: "#16191C" }}
+                  >
+                    <div className="d-flex align-items-center justify-content-between mb-3">
+                      <div className="p-2 rounded-3" style={{ backgroundColor: `${stat.color}15`, color: stat.color }}>
+                        {stat.icon}
+                      </div>
+                      <span className="x-small text-uppercase tracking-widest text-secondary fw-bold">Real-time</span>
+                    </div>
+                    <h2 className="display-5 fw-bold text-white mb-1">{stat.val}</h2>
+                    <p className="text-secondary small mb-0">{stat.label}</p>
+                  </motion.div>
                 </div>
-              </div>
-              <div className="col-md-4">
-                <div
-                  className="p-3 rounded shadow"
-                  style={{ backgroundColor: "#2a2a2a" }}
-                >
-                  <h5 style={{ color: "#4CAF50" }}>✅ Resolved</h5>
-                  <h3>{resolved}</h3>
-                </div>
-              </div>
-              <div className="col-md-4">
-                <div
-                  className="p-3 rounded shadow"
-                  style={{ backgroundColor: "#2a2a2a" }}
-                >
-                  <h5 style={{ color: "#FF6B6B" }}>⏳ Pending</h5>
-                  <h3>{pending}</h3>
-                </div>
-              </div>
+              ))}
             </div>
 
-            <div
-              className="d-flex flex-wrap gap-4 align-items-center mb-4"
-              style={{ position: "relative", zIndex: 2 }}
-            >
-              <div>
-                <label className="me-2">Status:</label>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="form-select form-select-sm bg-dark text-light"
-                  style={{ width: "150px" }}
-                >
-                  <option value="All">All</option>
-                  <option value="Submitted">Submitted</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Resolved">Resolved</option>
-                </select>
+            {/* Advanced Filters */}
+            <section className="p-4 rounded-4 mb-5 border border-secondary border-opacity-10" style={{ backgroundColor: "#111315" }}>
+              <div className="d-flex align-items-center gap-2 mb-4 text-warning">
+                <FiFilter /> <span className="small fw-bold text-uppercase tracking-wider">Operational Filters</span>
               </div>
+              <div className="row g-3">
+                <div className="col-md-3">
+                  <label className="x-small text-secondary fw-bold mb-2">STATUS</label>
+                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="form-select bg-dark text-white border-secondary border-opacity-25 py-2">
+                    <option value="All">All Statuses</option>
+                    <option value="Submitted">Submitted</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </div>
+                <div className="col-md-3">
+                  <label className="x-small text-secondary fw-bold mb-2">CATEGORY</label>
+                  <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="form-select bg-dark text-white border-secondary border-opacity-25 py-2">
+                    {uniqueCategories.map((cat, i) => <option key={i} value={cat}>{cat}</option>)}
+                  </select>
+                </div>
+                <div className="col-md-6">
+                  <label className="x-small text-secondary fw-bold mb-2">DATE RANGE</label>
+                  <div className="d-flex gap-2">
+                    <div className="flex-grow-1 position-relative">
+                      <FiCalendar className="position-absolute top-50 translate-middle-y ms-2 text-secondary" style={{ zIndex: 5 }} />
+                      <DatePicker selected={startDate} onChange={(date) => setStartDate(date)} className="form-control bg-dark text-white border-secondary border-opacity-25 ps-5 py-2 w-100" placeholderText="Start Date" />
+                    </div>
+                    <div className="flex-grow-1 position-relative">
+                      <FiCalendar className="position-absolute top-50 translate-middle-y ms-2 text-secondary" style={{ zIndex: 5 }} />
+                      <DatePicker selected={endDate} onChange={(date) => setEndDate(date)} className="form-control bg-dark text-white border-secondary border-opacity-25 ps-5 py-2 w-100" placeholderText="End Date" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
 
-              <div>
-                <label className="me-2">Category:</label>
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="form-select form-select-sm bg-dark text-light"
-                  style={{ width: "150px" }}
-                >
-                  {uniqueCategories.map((cat, i) => (
-                    <option key={i} value={cat}>
-                      {cat}
-                    </option>
+            {/* Map Section */}
+            <section className="mb-5">
+              <div className="d-flex align-items-center justify-content-between mb-4">
+                <h5 className="fw-bold mb-0 text-white"><FiMap className="me-2 text-warning" /> Geospatial Impact Map</h5>
+                <span className="x-small text-secondary">Showing {filteredReports.length} results</span>
+              </div>
+              <div className="rounded-4 overflow-hidden border border-secondary border-opacity-25 shadow-lg" style={{ height: "600px" }}>
+                <MapContainer center={[15.3, 74.1]} zoom={11} className="h-100 w-100">
+                  <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+                  <HeatmapLayer points={filteredReports.filter((r) => r.location?.lat).map((r) => [r.location.lat, r.location.lng, 0.5])} />
+                  {filteredReports.filter(r => r.location?.lat).map((r, i) => (
+                    <Marker key={i} position={[r.location.lat, r.location.lng]} icon={L.divIcon({ className: 'custom-marker', html: `<div style="background-color: ${r.status === 'Resolved' ? '#10B981' : '#F59E0B'}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white;"></div>` })}>
+                      <Tooltip direction="top" offset={[0, -10]} opacity={1}>
+                        <div className="p-2">
+                          <strong className="d-block mb-1">{r.title}</strong>
+                          <span className="badge bg-dark">{r.category}</span>
+                        </div>
+                      </Tooltip>
+                    </Marker>
                   ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="me-2">Start Date:</label>
-                <DatePicker
-                  selected={startDate}
-                  onChange={(date) => setStartDate(date)}
-                  className="form-control bg-dark text-light"
-                  placeholderText="Select start date"
-                  dateFormat="yyyy-MM-dd"
-                />
-              </div>
-
-              <div>
-                <label className="me-2">End Date:</label>
-                <DatePicker
-                  selected={endDate}
-                  onChange={(date) => setEndDate(date)}
-                  className="form-control bg-dark text-light"
-                  placeholderText="Select end date"
-                  dateFormat="yyyy-MM-dd"
-                />
-              </div>
-            </div>
-
-            <div>
-              <h5 className="mb-3" style={{ color: "#FFB955" }}>
-                🔥 Report Heatmap + 📍 Markers
-              </h5>
-              <div
-                style={{
-                  height: "500px",
-                  borderRadius: "8px",
-                  overflow: "visible",
-                  position: "relative",
-                  zIndex: 1,
-
-                }}
-              >
-                <MapContainer
-                  center={[15.3, 74.1]}
-                  zoom={12}
-                  scrollWheelZoom={false}
-                  style={{ height: "100%", width: "100%" }}
-                >
-                  <TileLayer
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                  />
-                  <HeatmapLayer
-                    points={filteredReports
-                      .filter((r) => r.location?.lat && r.location?.lng)
-                      .map((r) => [r.location.lat, r.location.lng])}
-                  />
-                  <MarkerLayer reports={filteredReports} />
                 </MapContainer>
               </div>
-            </div>
+            </section>
           </>
         )}
-      </div>
+      </main>
+
+      <style>{`
+        .x-small { font-size: 0.7rem; }
+        .tracking-widest { letter-spacing: 0.15em; }
+        .pulse-dot { width: 8px; height: 8px; background: #10B981; border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        .leaflet-container { z-index: 1 !important; }
+        .form-select, .form-control { border-radius: 8px; font-size: 0.9rem; }
+        .form-select:focus, .form-control:focus { background-color: #000 !important; border-color: #fbbf24 !important; box-shadow: none !important; }
+      `}</style>
     </div>
   );
 }

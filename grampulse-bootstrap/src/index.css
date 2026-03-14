@@ -1,57 +1,98 @@
-/* index.css or App.css */
+/* index.css */
 @import "leaflet/dist/leaflet.css";
 
-
-
+/* 1. Global Reset & Typography */
 body {
-  background-color: #1f1f1f;
-  color: #f0f0f0;
-  font-family: 'Segoe UI', sans-serif;
+  background-color: #0a0a0a; /* Matches the dark-mesh background */
+  color: #e2e8f0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* 2. Professional Links */
 a {
-  color: #FFB955;
+  color: #fbbf24; /* Amber-400 */
   text-decoration: none;
+  transition: all 0.2s ease;
 }
 
 a:hover {
-  color: #f0f0f0;
+  color: #ffffff;
 }
 
+/* 3. Global Input / Form Styling */
 input, textarea, select {
-  background-color: #2a2a2a;
-  color: #f0f0f0;
-  border: 1px solid #444;
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px;
+  padding: 10px 14px;
 }
 
+/* 4. THE PLACEHOLDER FIX */
+/* We use a lower opacity for placeholders so they look like hints, not values */
 input::placeholder,
 textarea::placeholder {
-  color: #aaa;
+  color: rgba(255, 255, 255, 0.4) !important;
+  font-weight: 400;
 }
 
+/* Focus States */
+input:focus, textarea:focus, select:focus {
+  outline: none !important;
+  border-color: #fbbf24 !important; /* Amber border on focus */
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.1) !important;
+  background-color: #000000 !important;
+}
+
+/* 5. Browser Autofill Fix */
+/* Prevents Chrome from changing background to white/yellow on saved passwords */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0px 1000px #111 inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* 6. Card Enhancements */
 .card {
-  background-color: #2a2a2a;
-  border: 1px solid #333;
+  background-color: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
   color: #f0f0f0;
 }
 
+/* 7. Button Refinement */
 .btn {
-  border: none;
-}
-
-.btn-primary {
-  background-color: #5D743c;
-  color: #fff;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-warning {
-  background-color: #FFB955;
-  color: #1f1f1f;
+  background-color: #fbbf24;
+  color: #000;
+  border: none;
 }
 
-.bg-light {
-  background-color: #1f1f1f !important;
+.btn-warning:hover {
+  background-color: #f59e0b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
 }
 
+/* 8. Leaflet Specific Fixes */
+.leaflet-container {
+  background-color: #0f1113 !important;
+}
+
+.custom-tooltip {
+  background: #111 !important;
+  border: 1px solid #444 !important;
+  color: white !important;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}

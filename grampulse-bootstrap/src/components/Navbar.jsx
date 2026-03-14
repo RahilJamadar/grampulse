@@ -1,169 +1,140 @@
 import { auth } from "../services/firebase";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { FiGrid, FiPlusSquare, FiFileText, FiBarChart2, FiUser, FiLogOut, FiActivity, FiChevronDown } from "react-icons/fi";
 
 function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const user = auth.currentUser;
 
   const handleLogout = async () => {
-    await auth.signOut();
-    toast.info("Logged out");
-    navigate("/");
+    try {
+      await auth.signOut();
+      toast.success("Logged out safely");
+      navigate("/");
+    } catch (err) {
+      toast.error("Logout failed");
+    }
+  };
+
+  const navItem = (path, label, Icon) => {
+    const isActive = location.pathname === path;
+    return (
+      <li className="nav-item">
+        <Link
+          to={path}
+          className={`nav-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 transition-all ${
+            isActive ? "text-warning fw-bold bg-warning bg-opacity-10" : "text-secondary"
+          }`}
+          style={{ fontSize: "0.9rem" }}
+        >
+          <Icon size={18} className={isActive ? "text-warning" : "text-secondary"} />
+          <span>{label}</span>
+        </Link>
+      </li>
+    );
   };
 
   return (
     <nav
-      className="navbar navbar-expand-lg px-4 py-2"
+      className="navbar navbar-expand-lg border-bottom border-secondary border-opacity-10 py-3"
       style={{
-        backgroundColor: "#1f1f1f",
-        borderBottom: "1px solid #333",
-        color: "#f0f0f0",
-        fontFamily: "Inter, sans-serif",
+        backgroundColor: "#0F1113",
+        zIndex: 1040,
+        position: "sticky",
+        top: 0,
+        backdropFilter: "blur(10px)"
       }}
     >
-      <Link
-        to="/dashboard"
-        className="navbar-brand fw-bold"
-        style={{
-          color: "#FFB955",
-          fontSize: "1.4rem",
-          letterSpacing: "0.5px",
-        }}
-      >
-        GramPuls
-      </Link>
+      <div className="container-fluid px-lg-4">
+        {/* Brand */}
+        <Link to="/dashboard" className="navbar-brand d-flex align-items-center gap-2">
+          <div className="p-2 rounded bg-warning d-flex align-items-center justify-content-center" style={{ width: '32px', height: '32px' }}>
+            <FiActivity size={18} color="#000" />
+          </div>
+          <span className="fw-bold fs-5 text-white tracking-tighter">GramPulse</span>
+        </Link>
 
-      <button
-        className="navbar-toggler"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbarContent"
-        aria-controls="navbarContent"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-      >
-        <span className="navbar-toggler-icon"></span>
-      </button>
+        {/* Mobile Toggle */}
+        <button
+          className="navbar-toggler border-0 shadow-none"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarContent"
+        >
+          <span className="navbar-toggler-icon" style={{ filter: 'invert(1)' }}></span>
+        </button>
 
-      <div className="collapse navbar-collapse" id="navbarContent">
-        <ul className="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center gap-3">
-          <li className="nav-item">
-            <Link
-              to="/dashboard"
-              className="nav-link"
-              style={{
-                color: "#FFB955",
-                fontWeight: "500",
-                transition: "color 0.2s ease",
-              }}
-            >
-              Dashboard
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link
-              to="/report"
-              className="nav-link"
-              style={{
-                color: "#FFB955",
-                fontWeight: "500",
-                transition: "color 0.2s ease",
-              }}
-            >
-              Report Issue
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link
-              to="/my-reports"
-              className="nav-link"
-              style={{
-                color: "#FFB955",
-                fontWeight: "500",
-                transition: "color 0.2s ease",
-              }}
-            >
-              My Reports
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link
-              to="/analytics"
-              className="nav-link"
-              style={{
-                color: "#FFB955",
-                fontWeight: "500",
-                transition: "color 0.2s ease",
-              }}
-            >
-              Analytics
-            </Link>
-          </li>
+        <div className="collapse navbar-collapse" id="navbarContent">
+          <ul className="navbar-nav mx-auto gap-1 mt-3 mt-lg-0">
+            {navItem("/dashboard", "Impact", FiGrid)}
+            {navItem("/report", "New Report", FiPlusSquare)}
+            {navItem("/my-reports", "History", FiFileText)}
+            {navItem("/analytics", "Insights", FiBarChart2)}
+          </ul>
 
           {user && (
-            <li className="nav-item dropdown">
-              <button
-                className="btn rounded-circle dropdown-toggle"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                style={{
-                  width: "42px",
-                  height: "42px",
-                  backgroundColor: "#2a2a2a",
-                  color: "#FFB955",
-                  fontWeight: "bold",
-                  border: "1px solid #444",
-                  fontSize: "1rem",
-                }}
-              >
-                {user.email[0].toUpperCase()}
-              </button>
-              <ul
-                className="dropdown-menu dropdown-menu-end"
-                style={{
-                  backgroundColor: "#2a2a2a",
-                  border: "1px solid #444",
-                  color: "#f0f0f0",
-                  minWidth: "200px",
-                  fontSize: "0.9rem",
-                }}
-              >
-                <li className="dropdown-header text-light fw-semibold px-3">
-                  Signed in as<br />
-                  <span className="text-white">{user.email}</span>
-                </li>
-                <li><hr style={{ backgroundColor: "white" }} className="dropdown-divider" /></li>
-                <li>
-                  <button
-                    className="dropdown-item text-light"
-                    style={{
-                      backgroundColor: "transparent",
-                      padding: "8px 16px",
-                    }}
-                    onClick={() => navigate("/profile")}
-                  >
-                    View Profile
-                  </button>
-                </li>
-                <li>
-                  <button
-                    className="dropdown-item text-light"
-                    style={{
-                      backgroundColor: "transparent",
-                      padding: "8px 16px",
-                    }}
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </button>
-                </li>
-              </ul>
-            </li>
+            <div className="navbar-nav ms-auto">
+              <div className="dropdown mt-3 mt-lg-0">
+                <button
+                  className="btn d-flex align-items-center gap-2 p-1 pe-3 rounded-pill border border-secondary border-opacity-25 hover-bg-dark transition-all"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  style={{ backgroundColor: "rgba(255,255,255,0.02)" }}
+                >
+                  <img
+                    src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.email}&backgroundColor=fbbf24&fontSize=40`}
+                    alt="User"
+                    className="rounded-circle"
+                    style={{ width: "32px", height: "32px" }}
+                  />
+                  <span className="text-white small fw-medium d-none d-md-block">My Account</span>
+                  <FiChevronDown size={14} className="text-secondary" />
+                </button>
+                <ul className="dropdown-menu dropdown-menu-end p-2 mt-2 border-secondary border-opacity-25 shadow-xl" 
+                    style={{ backgroundColor: "#16191C", minWidth: "220px", borderRadius: "12px" }}>
+                  <li className="px-3 py-2 mb-2 border-bottom border-secondary border-opacity-10">
+                    <p className="text-secondary x-small fw-bold uppercase tracking-widest mb-1">Identity</p>
+                    <p className="text-white small mb-0 text-truncate">{user.email}</p>
+                  </li>
+                  <li>
+                    <button className="dropdown-item d-flex align-items-center gap-3 py-2 rounded-2 text-secondary hover-white" onClick={() => navigate("/profile")}>
+                      <FiUser size={16} /> View Profile
+                    </button>
+                  </li>
+                  <li>
+                    <button className="dropdown-item d-flex align-items-center gap-3 py-2 rounded-2 text-danger hover-bg-danger-soft" onClick={handleLogout}>
+                      <FiLogOut size={16} /> Sign Out
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
           )}
-        </ul>
+        </div>
       </div>
+
+      <style>{`
+        .x-small { font-size: 0.7rem; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-widest { letter-spacing: 0.12em; }
+        .tracking-tighter { letter-spacing: -0.05em; }
+        .transition-all { transition: all 0.2s ease-in-out; }
+        .hover-bg-dark:hover { background-color: rgba(255,255,255,0.08) !important; }
+        .dropdown-item:hover { background-color: rgba(255,255,255,0.05) !important; color: #fff !important; }
+        .hover-bg-danger-soft:hover { background-color: rgba(239, 68, 68, 0.1) !important; color: #ef4444 !important; }
+        @media (max-width: 991px) {
+          .navbar-collapse {
+            background: #111315;
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-top: 1rem;
+            border: 1px solid rgba(255,255,255,0.05);
+          }
+        }
+      `}</style>
     </nav>
   );
 }

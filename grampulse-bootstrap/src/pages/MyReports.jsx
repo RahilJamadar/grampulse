@@ -1,13 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { auth } from "../services/firebase";
-import Navbar from "../components/Navbar";
 import { onAuthStateChanged } from "firebase/auth";
+import { toast } from "react-toastify";
+import Navbar from "../components/Navbar";
+import { motion, AnimatePresence } from "framer-motion";
+import { FiMapPin, FiCalendar, FiBox, FiCheckCircle, FiClock, FiAlertCircle, FiExternalLink } from "react-icons/fi";
 
 function MyReports() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [addressMap, setAddressMap] = useState({});
+
+  const getBackendURL = useCallback(() => {
+    const host = window.location.hostname;
+    return `http://${host}:5000`;
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -20,226 +28,161 @@ function MyReports() {
     return () => unsubscribe();
   }, []);
 
-  useEffect(() => {
+  const fetchReports = useCallback(async () => {
     if (!user) return;
+    const email = user.email?.toLowerCase();
 
-    const fetchReports = async () => {
-      const email = user.email?.toLowerCase();
-      const getBackendURL = () => {
-        const host = window.location.hostname;
-        return `http://${host}:5000`;
-      };
+    try {
+      const res = await fetch(`${getBackendURL()}/api/reports?email=${email}&uid=${user.uid}`);
+      const data = await res.json();
+      setReports(data);
 
-      try {
-        const res = await fetch(
-          `${getBackendURL()}/api/reports?email=${email}&uid=${user.uid}`
-        );
-        const data = await res.json();
-        setReports(data);
-
-        const addressPromises = data.map(async (r) => {
-          if (r.location?.lat && r.location?.lng) {
-            const key = `${r.location.lat},${r.location.lng}`;
-            try {
-              const res = await fetch(
-                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${r.location.lat}&lon=${r.location.lng}`
-              );
-              const geo = await res.json();
-              return { key, address: geo.display_name || key };
-            } catch {
-              return { key, address: key };
-            }
+      // Reverse Geocoding
+      const addressPromises = data.map(async (r) => {
+        if (r.location?.lat && r.location?.lng) {
+          const key = `${r.location.lat},${r.location.lng}`;
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${r.location.lat}&lon=${r.location.lng}`
+            );
+            const geo = await res.json();
+            return { key, address: geo.display_name.split(',').slice(0, 3).join(',') || "Location Found" };
+          } catch {
+            return { key, address: "Address unavailable" };
           }
-          return null;
-        });
+        }
+        return null;
+      });
 
-        const resolved = await Promise.all(addressPromises);
-        const map = {};
-        resolved.forEach((item) => {
-          if (item) map[item.key] = item.address;
-        });
-        setAddressMap(map);
-      } catch (err) {
-        console.error("Error fetching reports:", err);
-        setReports([]);
-      } finally {
-        setLoading(false);
-      }
-    };
+      const resolved = await Promise.all(addressPromises);
+      const map = {};
+      resolved.forEach((item) => {
+        if (item) map[item.key] = item.address;
+      });
+      setAddressMap(map);
+    } catch (err) {
+      console.error("Error fetching reports:", err);
+      toast.error("Could not sync your reports");
+    } finally {
+      setLoading(false);
+    }
+  }, [user, getBackendURL]);
 
+  useEffect(() => {
     fetchReports();
-  }, [user]);
+  }, [fetchReports]);
 
-  const statusColor = {
-    Submitted: "#FFB955",
-    "In Progress": "#5D743c",
-    Resolved: "#4CAF50",
-    Unknown: "#888",
+  const getStatusConfig = (status) => {
+    switch (status) {
+      case "Resolved": return { color: "#10B981", icon: <FiCheckCircle /> };
+      case "In Progress": return { color: "#3B82F6", icon: <FiClock /> };
+      default: return { color: "#FFB000", icon: <FiAlertCircle /> };
+    }
   };
 
   return (
-    <>
+    <div className="min-vh-100 pb-5" style={{ backgroundColor: "#0F1113", color: "#E2E8F0", fontFamily: "'Inter', sans-serif" }}>
       <Navbar />
-      <div
-        className="container py-5"
-        style={{ backgroundColor: "#1f1f1f", color: "#f0f0f0", minHeight: "100vh" }}
-      >
-        <h2 className="mb-4 fw-bold" style={{ color: "#FFB955" }}>
-          My Submitted Reports
-        </h2>
+      
+      <div className="container py-5 mt-lg-2">
+        <header className="mb-5 d-flex justify-content-between align-items-end">
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <h2 className="fw-bold text-white mb-1">My Submission History</h2>
+            <p className="text-secondary small uppercase tracking-widest">Tracking your civic contributions</p>
+          </motion.div>
+          <div className="text-end d-none d-md-block">
+             <span className="badge bg-dark border border-secondary text-secondary px-3 py-2">Total: {reports.length}</span>
+          </div>
+        </header>
 
         {loading ? (
-          <p className="text-white">Loading reports...</p>
+          <div className="text-center py-5">
+            <div className="spinner-border text-warning" role="status"></div>
+          </div>
         ) : reports.length === 0 ? (
-          <div className="text-center mt-5">
-            <p className="text-white fs-5">You haven’t submitted any reports yet.</p>
+          <div className="text-center py-5 rounded-4 border border-secondary border-dashed" style={{ borderStyle: 'dashed' }}>
+            <FiBox size={48} className="text-secondary mb-3 opacity-25" />
+            <p className="text-secondary">No reports found in your record.</p>
           </div>
         ) : (
           <div className="row g-4">
-            {[...reports]
-              .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-              .map((report, i) => {
-                const safeStatus = report.status || "Unknown";
-                const locKey = report.location
-                  ? `${report.location.lat},${report.location.lng}`
-                  : null;
-                const fullAddress = locKey ? addressMap[locKey] : null;
+            <AnimatePresence>
+              {[...reports]
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .map((report, i) => {
+                  const config = getStatusConfig(report.status);
+                  const locKey = report.location ? `${report.location.lat},${report.location.lng}` : null;
 
-                return (
-                  <div className="col-md-6 col-lg-4" key={`${report._id}-${i}`}>
-                    <div
-                      className="card h-100 p-3 shadow-sm position-relative"
-                      style={{
-                        backgroundColor: "#2a2a2a",
-                        border: "1px solid #444",
-                        transition: "transform 0.2s",
-                      }}
+                  return (
+                    <motion.div 
+                      key={report._id} 
+                      className="col-md-6 col-lg-4"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05 }}
                     >
-                      <h5 className="fw-semibold mb-2" style={{ color: "#5D743c" }}>
-                        {report.title}
-                      </h5>
-
-                      <span
-                        className="badge mb-2 me-2"
-                        style={{
-                          backgroundColor: "#FFB955",
-                          color: "#1f1f1f",
-                          fontSize: "0.85rem",
-                        }}
-                      >
-                        {report.category}
-                      </span>
-
-                      <span
-                        className="badge mb-2"
-                        style={{
-                          backgroundColor: statusColor[safeStatus],
-                          color: "#1f1f1f",
-                          fontSize: "0.85rem",
-                        }}
-                      >
-                        {safeStatus}
-                      </span>
-
-                      <p className="mb-1 text-white">
-                        <strong>Submitted:</strong>{" "}
-                        {new Date(report.createdAt).toLocaleString()}
-                      </p>
-
-                      {report.location && (
-                        <div className="mb-2 text-white">
-                          <strong>Location:</strong>{" "}
-                          <span
-                            className="badge bg-dark text-light"
-                            style={{
-                              maxWidth: "100%",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                              display: "inline-block",
-                              verticalAlign: "middle",
-                              cursor: "pointer",
-                              position: "relative",
-                            }}
-                            title={fullAddress}
-                          >
-                            {fullAddress?.slice(0, 50) || "—"}
-                            <div
-                              className="position-absolute"
-                              style={{
-                                top: "100%",
-                                left: 0,
-                                width: "100%",
-                                zIndex: 10,
-                                display: "none",
-                                backgroundColor: "#000",
-                                border: "1px solid #555",
-                                padding: "4px",
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.display = "block";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.display = "none";
-                              }}
-                            ></div>
-                          </span>
-                          <div
-                            className="map-preview mt-2"
-                            style={{
-                              position: "relative",
-                              height: "150px",
-                              overflow: "hidden",
-                              borderRadius: "6px",
-                              border: "1px solid #555",
-                            }}
-                          >
-                            <iframe
-                              title="map"
-                              src={`https://www.openstreetmap.org/export/embed.html?bbox=${report.location.lng - 0.005},${report.location.lat - 0.005},${report.location.lng + 0.005},${report.location.lat + 0.005}&layer=mapnik&marker=${report.location.lat},${report.location.lng}`}
-                              style={{
-                                width: "100%",
-                                height: "100%",
-                                border: "none",
-                              }}
-                              loading="lazy"
-                            ></iframe>
+                      <div className="card h-100 border-0 shadow-sm overflow-hidden" style={{ backgroundColor: "#16191C", borderRadius: "16px" }}>
+                        {/* Image Preview Header */}
+                        <div className="position-relative" style={{ height: "140px", backgroundColor: "#000" }}>
+                          {report.imageUrl ? (
+                            <img src={report.imageUrl} alt="Evidence" className="w-100 h-100" style={{ objectFit: "cover", opacity: 0.7 }} />
+                          ) : (
+                            <div className="w-100 h-100 d-flex align-items-center justify-content-center text-secondary small">No image provided</div>
+                          )}
+                          <div className="position-absolute bottom-0 start-0 m-3">
+                             <span className="badge rounded-pill bg-warning text-black x-small fw-bold uppercase tracking-wider">{report.category}</span>
                           </div>
                         </div>
-                      )}
 
-                      {report.imageUrl ? (
-                        <a
-                          href={report.imageUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="d-block mt-3"
-                        >
-                          <img
-                            src={report.imageUrl}
-                            alt="Report"
-                            className="img-fluid rounded"
-                            style={{
-                              maxHeight: "150px",
-                              objectFit: "cover",
-                              border: "1px solid #555",
-                              transition: "transform 0.3s",
-                            }}
-                            onMouseOver={(e) => (e.currentTarget.style.transform = "scale(1.03)")}
-                            onMouseOut={(e) => (e.currentTarget.style.transform = "scale(1)")}
-                          />
-                        </a>
-                      ) : (
-                        <div className="text-muted mt-3">No image attached</div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+                        <div className="card-body p-4">
+                          <h5 className="text-white fw-bold mb-3">{report.title}</h5>
+                          
+                          <div className="space-y-3 mb-4">
+                            <div className="d-flex align-items-start gap-2 text-secondary x-small mb-2">
+                              <FiCalendar className="mt-1" /> {new Date(report.createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
+                            </div>
+                            <div className="d-flex align-items-start gap-2 text-secondary x-small mb-3">
+                              <FiMapPin className="mt-1" /> 
+                              <span className="text-truncate" title={addressMap[locKey]}>
+                                {addressMap[locKey] || "GPS Coordinates Registered"}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-10">
+                            <div className="d-flex align-items-center gap-2" style={{ color: config.color }}>
+                              {config.icon} <span className="x-small fw-bold uppercase tracking-wider">{report.status || "Submitted"}</span>
+                            </div>
+                            {report.location && (
+                              <a 
+                                href={`https://www.google.com/maps?q=${report.location.lat},${report.location.lng}`} 
+                                target="_blank" 
+                                rel="noreferrer" 
+                                className="text-secondary hover-white transition"
+                              >
+                                <FiExternalLink size={16} />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+            </AnimatePresence>
           </div>
         )}
       </div>
-    </>
+
+      <style>{`
+        .x-small { font-size: 0.7rem; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-widest { letter-spacing: 0.15em; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .hover-white:hover { color: #fff !important; }
+        .transition { transition: all 0.2s ease; }
+      `}</style>
+    </div>
   );
 }
 

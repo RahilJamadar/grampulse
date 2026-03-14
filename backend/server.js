@@ -8,13 +8,17 @@ app.use(cors());
 app.use(express.json());
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-});
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log("✅ Connected to MongoDB"))
+  .catch((err) => {
+    console.error("❌ MongoDB connection error:", err.message);
+    // Optional: exit process if DB is mandatory
+    // process.exit(1); 
+  });
+
 const db = mongoose.connection;
-db.on("error", console.error.bind(console, "MongoDB connection error:"));
-db.once("open", () => console.log("✅ Connected to MongoDB"));
+// This handles errors that happen AFTER the initial connection
+db.on("error", (err) => console.error("MongoDB runtime error:", err));
 
 // Routes
 const officerRoutes = require("./routes/officers");
